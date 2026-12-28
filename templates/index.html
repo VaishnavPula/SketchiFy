@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f4f2e9">
+  <meta name="description" content="Sketchify is a local text-to-image studio powered by Stable Diffusion and your GPU.">
+  <title>Sketchify | Image Studio</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a href="/" class="logo" aria-label="Sketchify home">
+      <span class="logo-mark" aria-hidden="true">
+        <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3.5" y="4" width="17" height="13" rx="2"></rect>
+          <path d="M9 21h6m-3-4v4"></path>
+          <path class="logo-brush" d="m11.5 13.5 7-7 2.5 2.5-7 7-3.5 1z"></path>
+        </svg>
+      </span>
+      <span>Sketch<span class="logo-accent">ify</span></span>
+    </a>
+
+    <nav class="top-nav" aria-label="Main navigation">
+      <a class="nav-link active" href="#studio">Studio</a>
+      <a class="nav-link" href="#gallery">Gallery</a>
+    </nav>
+
+    <div class="topbar-actions">
+      <div class="runtime-badge">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="deviceLabel">Local AI Studio</span>
+        <span class="runtime-divider" aria-hidden="true"></span>
+        <span class="runtime-device" id="deviceDescription">{{ device_name }}</span>
+      </div>
+      <button type="button" class="new-project-btn" id="newProjectBtn">
+        <span aria-hidden="true">＋</span> New canvas
+      </button>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <section class="hero" id="studio">
+      <div>
+        <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true">✳</span> YOUR LOCAL CREATIVE STUDIO</p>
+        <h1>Ideas, meet <span>imagination.</span></h1>
+        <p class="hero-copy">Describe the scene in your head. Your AI turns it into something you can see.</p>
+      </div>
+      <p class="hero-index"><span>01</span> / CREATE</p>
+    </section>
+
+    <section class="workspace" aria-label="Image creation workspace">
+      <section class="panel canvas-panel result-section" id="result">
+        <div class="panel-heading">
+          <div>
+            <p class="panel-kicker">THE CANVAS</p>
+            <h2>Your preview</h2>
+            <p class="panel-subtitle" id="resultDescription">Your generated image will appear here.</p>
+          </div>
+          <span class="canvas-status"><span class="status-dot" aria-hidden="true"></span> READY</span>
+        </div>
+
+        <div class="image-preview" id="imagePreview">
+          <div class="empty-state" id="emptyState">
+            <div class="canvas-art" aria-hidden="true">
+              <span class="canvas-orbit orbit-one"></span>
+              <span class="canvas-orbit orbit-two"></span>
+              <span class="canvas-sun"></span>
+              <span class="canvas-spark spark-one">✦</span>
+              <span class="canvas-spark spark-two">✧</span>
+            </div>
+            <p class="empty-kicker">A LITTLE SPACE TO IMAGINE</p>
+            <h3>What should we bring to life?</h3>
+            <p>Your image will take shape here. Start with a prompt or choose an idea to get going.</p>
+          </div>
+          <div class="loading-state" id="loadingState" hidden>
+            <div class="loader"></div>
+            <h3>Making something lovely...</h3>
+            <p>Your local model is working on your idea. This can take a little while.</p>
+          </div>
+          <img id="generatedImage" src="" alt="Your AI-generated artwork" hidden>
+        </div>
+
+        <div class="result-actions" id="resultActions" hidden>
+          <span class="result-caption"><span aria-hidden="true">✦</span> YOUR CREATION</span>
+          <div class="action-buttons">
+            <a id="downloadBtn" href="#" download="sketchify-creation.png">↓ <span>Download</span></a>
+            <button type="button" id="regenerateBtn" class="secondary-btn">↻ <span>Try again</span></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel creator-section" id="settings">
+        <div class="panel-heading composer-heading">
+          <div>
+            <p class="panel-kicker">THE PROMPT</p>
+            <h2>Tell your story</h2>
+            <p class="panel-subtitle">A few details can make all the difference.</p>
+          </div>
+          <span class="composer-step">02</span>
+        </div>
+
+        <form id="generateForm">
+          <label class="field-label" for="prompt">YOUR IDEA</label>
+          <textarea id="prompt" name="prompt" placeholder="A tiny bookstore tucked inside a giant tree, warm window light, rain falling outside..." rows="6" maxlength="2000" aria-describedby="charCount" required></textarea>
+          <div class="prompt-footer">
+            <span><span aria-hidden="true">✧</span> Details help your image feel yours</span>
+            <span id="charCount">0 / 2000</span>
+          </div>
+
+          <div class="inspiration">
+            <p class="field-label">NEED A SPARK?</p>
+            <div class="prompt-ideas">
+              <button class="prompt-chip" type="button" data-prompt="A glasshouse hidden in a moonlit forest, glowing flowers, soft mist, dreamy cinematic lighting">Moonlit garden</button>
+              <button class="prompt-chip" type="button" data-prompt="A tiny astronaut exploring a vast field of wildflowers on an alien planet, whimsical storybook illustration">Little explorer</button>
+              <button class="prompt-chip" type="button" data-prompt="A quiet seaside town at golden hour, pastel buildings, reflections in the water, painterly details">Seaside daydream</button>
+            </div>
+          </div>
+
+          <div class="settings-row">
+            <div class="setting-group">
+              <label class="field-label" for="imageSize">CANVAS SIZE</label>
+              <select id="imageSize" name="imageSize">
+                <option value="512x512">Square · 512 × 512</option>
+                <option value="512x768">Portrait · 512 × 768</option>
+                <option value="768x512">Landscape · 768 × 512</option>
+              </select>
+            </div>
+            <div class="setting-group">
+              <label class="field-label" for="style">MOOD & STYLE</label>
+              <select id="style" name="style">
+                <option value="none">Keep it open</option>
+                <option value="photorealistic">Photorealistic</option>
+                <option value="digital art">Digital art</option>
+                <option value="anime">Anime</option>
+                <option value="fantasy art">Fantasy</option>
+              </select>
+            </div>
+          </div>
+
+          <details class="advanced-options">
+            <summary><span>Fine-tune your image</span><span class="optional-label">OPTIONAL</span></summary>
+            <div class="seed-field">
+              <label class="field-label" for="seed">SEED <span class="field-hint">Repeat a result with the same number</span></label>
+              <input id="seed" type="number" min="0" max="4294967295" placeholder="Leave blank for a random seed">
+            </div>
+          </details>
+
+          <button type="submit" class="generate-btn" id="generateBtn">
+            <span aria-hidden="true">✦</span> Create my image <span class="button-arrow" aria-hidden="true">↗</span>
+          </button>
+          <p class="privacy-note"><span aria-hidden="true">⌑</span> Generated privately on your machine</p>
+        </form>
+      </section>
+    </section>
+
+    <section class="panel gallery-section" id="gallery">
+      <div class="gallery-heading">
+        <div>
+          <p class="panel-kicker">YOUR COLLECTION</p>
+          <h2>Saved moments</h2>
+          <p class="panel-subtitle">Every creation stays here, ready when inspiration comes back.</p>
+        </div>
+        <span class="gallery-count" id="galleryCount">0 images</span>
+      </div>
+
+      <div class="gallery-toolbar">
+        <label class="visually-hidden" for="galleryFilter">Filter gallery</label>
+        <select id="galleryFilter">
+          <option value="all">All creations</option>
+          <option value="favorites">Favorites</option>
+        </select>
+        <button id="refreshGalleryBtn" class="secondary-btn" type="button">↻ <span>Refresh</span></button>
+      </div>
+      <div class="gallery-grid" id="galleryGrid">
+        <div class="gallery-empty">Your gallery is waiting for its first creation.</div>
+      </div>
+    </section>
+
+    <footer>
+      <a href="/" class="footer-brand">SKETCH<span>IFY</span></a>
+      <span>Local imagination, made visible <span aria-hidden="true">✦</span></span>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+</body>
+</html>
