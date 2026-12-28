@@ -1,0 +1,9 @@
+Flask>=3.1,<4.0
+diffusers>=0.31
+transformers>=4.44
+accelerate>=1.0
+safetensors>=0.4
+Pillow>=10.0
+numpy<3
+# Install PyTorch separately using the official selector for your CUDA setup:
+# https://pytorch.org/get-started/locally/
